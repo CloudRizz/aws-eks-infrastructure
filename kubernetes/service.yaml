@@ -1,0 +1,23 @@
+# Provide stable internal access to NGINX pods
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx
+  namespace: demo
+  labels:
+    app.kubernetes.io/name: nginx
+    app.kubernetes.io/part-of: eks-infra
+    app.kubernetes.io/managed-by: kubectl
+spec:
+  type: ClusterIP
+
+  # Select matching application pods
+  selector:
+    app.kubernetes.io/name: nginx
+
+  # Route service traffic to the container port
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

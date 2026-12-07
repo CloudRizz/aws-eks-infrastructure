@@ -1,0 +1,14 @@
+# S3 bucket created by the bootstrap configuration
+bucket = "eks-infra-tfstate-ACCOUNT_ID"
+
+# Dedicated state key for the platform
+key = "platform/terraform.tfstate"
+
+# AWS region hosting the state bucket
+region = "eu-west-2"
+
+# Enable server-side encryption
+encrypt = true
+
+# Enable native S3 state locking
+use_lockfile = true

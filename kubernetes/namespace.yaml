@@ -1,0 +1,8 @@
+# Create a dedicated namespace for application workloads
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+  labels:
+    app.kubernetes.io/part-of: eks-infra
+    app.kubernetes.io/managed-by: kubectl

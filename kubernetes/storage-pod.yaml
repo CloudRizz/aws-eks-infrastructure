@@ -1,0 +1,57 @@
+# Deploy a Pod to demonstrate persistent storage
+apiVersion: v1
+kind: Pod
+metadata:
+  name: storage-demo
+  namespace: demo
+  labels:
+    app.kubernetes.io/name: storage-demo
+    app.kubernetes.io/part-of: eks-infra
+    app.kubernetes.io/managed-by: kubectl
+spec:
+  # Disable unnecessary Kubernetes API credentials
+  automountServiceAccountToken: false
+
+  # Configure non-root execution and volume permissions
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
+
+  containers:
+    - name: storage-demo
+      image: busybox:1.37
+      imagePullPolicy: IfNotPresent
+
+      # Keep the container running for storage testing
+      command: ["sleep", "3600"]
+
+      # Mount persistent storage inside the container
+      volumeMounts:
+        - name: persistent-storage
+          mountPath: /data
+
+      # Define container resource allocations
+      resources:
+        requests:
+          cpu: 25m
+          memory: 32Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+
+      # Restrict container privileges
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+
+  # Reference the existing PersistentVolumeClaim
+  volumes:
+    - name: persistent-storage
+      persistentVolumeClaim:
+        claimName: storage-demo

@@ -1,0 +1,26 @@
+# Define encrypted gp3 storage using the AWS EBS CSI driver
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: gp3
+  labels:
+    app.kubernetes.io/part-of: eks-infra
+    app.kubernetes.io/managed-by: kubectl
+
+# Use the AWS EBS CSI provisioner
+provisioner: ebs.csi.aws.com
+
+# Configure the underlying EBS volume
+parameters:
+  type: gp3
+  encrypted: "true"
+  csi.storage.k8s.io/fstype: ext4
+
+# Delete the underlying volume when the claim is removed
+reclaimPolicy: Delete
+
+# Provision storage in the Availability Zone of the consuming Pod
+volumeBindingMode: WaitForFirstConsumer
+
+# Allow persistent volumes to grow
+allowVolumeExpansion: true

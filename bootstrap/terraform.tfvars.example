@@ -1,0 +1,14 @@
+# AWS deployment region
+aws_region = "eu-west-2"
+
+# Project identifier
+project_name = "eks-infra"
+
+# Deployment environment
+environment = "dev"
+
+# Existing public Route 53 domain
+parent_domain = "example.com"
+
+# Dedicated Kubernetes application domain
+subdomain = "eks.example.com"

@@ -1,0 +1,25 @@
+# Store custom application content independently of the container image
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-content
+  namespace: demo
+  labels:
+    app.kubernetes.io/name: nginx
+    app.kubernetes.io/part-of: eks-infra
+    app.kubernetes.io/managed-by: kubectl
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <title>AWS EKS Infrastructure Platform</title>
+    </head>
+    <body>
+      <h1>AWS EKS Infrastructure Platform</h1>
+      <p>Running on Amazon EKS.</p>
+      <p>Infrastructure provisioned using Terraform.</p>
+      <p>Application content managed using Kubernetes ConfigMaps.</p>
+    </body>
+    </html>

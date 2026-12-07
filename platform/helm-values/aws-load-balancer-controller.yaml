@@ -1,0 +1,28 @@
+# Run two controller replicas
+replicaCount: 2
+
+# Create the service account associated with Pod Identity
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller
+
+# Enable automatic NLB controller selection
+enableServiceMutatorWebhook: true
+
+# Avoid making ALB the default ingress class
+ingressClassConfig:
+  default: false
+
+# Disable unused AWS security integrations
+enableShield: false
+enableWaf: false
+enableWafv2: false
+
+# Define controller resource requirements
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

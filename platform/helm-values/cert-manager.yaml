@@ -1,0 +1,55 @@
+# Install and manage the cert-manager CRDs
+crds:
+  enabled: true
+  keep: false
+
+# Provide controller redundancy
+replicaCount: 2
+
+# Match the EKS Pod Identity association
+serviceAccount:
+  create: true
+  name: cert-manager
+
+# Define controller resource requirements
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+# Configure the admission webhook
+webhook:
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# Configure the CA certificate injector
+cainjector:
+  enabled: true
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+# Verify API availability during installation
+startupapicheck:
+  enabled: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi

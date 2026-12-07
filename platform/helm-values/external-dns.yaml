@@ -1,0 +1,42 @@
+# Run a single ExternalDNS controller
+replicaCount: 1
+
+# Configure AWS as the DNS provider
+provider:
+  name: aws
+
+# Match the EKS Pod Identity association
+serviceAccount:
+  create: true
+  name: external-dns
+
+# Watch Kubernetes Ingress resources
+sources:
+  - ingress
+
+# Manage IPv4 DNS records only
+managedRecordTypes:
+  - A
+
+# Synchronise DNS records with Kubernetes resources
+policy: sync
+
+# Track DNS record ownership
+registry: txt
+
+# Reconcile DNS records every minute
+interval: 1m
+triggerLoopOnEvent: true
+
+# Define controller resource requirements
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+# Configure controller logging
+logLevel: info
+logFormat: json

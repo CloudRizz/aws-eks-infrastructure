@@ -1,0 +1,94 @@
+# Deploy a replicated NGINX application
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+  namespace: demo
+  labels:
+    app.kubernetes.io/name: nginx
+    app.kubernetes.io/part-of: eks-infra
+    app.kubernetes.io/managed-by: kubectl
+spec:
+  replicas: 2
+
+  # Match pods managed by this deployment
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nginx
+
+  # Define the pod configuration
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nginx
+        app.kubernetes.io/part-of: eks-infra
+        app.kubernetes.io/managed-by: kubectl
+    spec:
+      # Disable unnecessary Kubernetes API credentials
+      automountServiceAccountToken: false
+
+      # Apply pod-level security settings
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+
+      # Define the ConfigMap volume
+      volumes:
+        - name: nginx-content
+          configMap:
+            name: nginx-content
+
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.28-alpine
+          imagePullPolicy: IfNotPresent
+
+          # Inject application credentials from the Secret
+          envFrom:
+            - secretRef:
+                name: nginx-secret
+
+          # Mount custom application content
+          volumeMounts:
+            - name: nginx-content
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+
+          # Expose the application port
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          # Define container resource allocations
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+
+          # Restrict container privileges
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+
+          # Check whether the application can receive traffic
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          # Check whether the application needs restarting
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15

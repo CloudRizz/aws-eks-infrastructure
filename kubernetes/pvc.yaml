@@ -1,0 +1,25 @@
+# Request persistent storage for the application
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: storage-demo
+  namespace: demo
+  labels:
+    app.kubernetes.io/name: storage-demo
+    app.kubernetes.io/part-of: eks-infra
+    app.kubernetes.io/managed-by: kubectl
+spec:
+  # Select the gp3 StorageClass
+  storageClassName: gp3
+
+  # Allow read-write access from a single node
+  accessModes:
+    - ReadWriteOnce
+
+  # Expose storage as a filesystem
+  volumeMode: Filesystem
+
+  # Request the required storage capacity
+  resources:
+    requests:
+      storage: 1Gi
